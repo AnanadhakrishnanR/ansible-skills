@@ -1,0 +1,13 @@
+#SPDX-License-Identifier: MIT-0
+# handlers file for roles/config
+---
+- name: Test Nginx settings
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  listen: nginx changed
+
+- name: Reload Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+  listen: nginx changed

@@ -1,0 +1,13 @@
+---
+plugin: amazon.aws.aws_ec2
+regions:
+  - ap-south-1
+filters:
+  tag:Role: web
+  instance-state-name: running
+hostnames:
+  - tag:Name
+compose:
+  ansible_host: private_ip_address
+groups:
+  webservers: "tags['Role'] == 'web'"

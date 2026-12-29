@@ -1,0 +1,57 @@
+#SPDX-License-Identifier: MIT-0
+# tasks file for roles/config
+---
+- name: Upgrade installed packages
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: safe
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+
+- name: Create the website folder
+  ansible.builtin.file:
+    path: "{{ config_web_root }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy the web page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ config_web_root }}/index.html"
+    mode: '0644'
+
+- name: Copy the login message
+  ansible.builtin.copy:
+    src: motd
+    dest: /etc/motd
+    mode: '0644'
+
+- name: Deploy the Nginx site file
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: /etc/nginx/sites-available/mysite
+    mode: '0644'
+    backup: true
+  notify: nginx changed
+
+- name: Enable the new site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/mysite
+    dest: /etc/nginx/sites-enabled/mysite
+    state: link
+  notify: nginx changed
+
+- name: Disable the default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: nginx changed
+
+- name: Start and enable Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

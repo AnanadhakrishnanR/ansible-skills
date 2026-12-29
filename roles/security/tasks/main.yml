@@ -1,0 +1,29 @@
+---
+- name: Install UFW
+  ansible.builtin.apt:
+    name: ufw
+
+- name: Allow SSH and web traffic
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop:
+    - "22"
+    - "{{ http_port }}"
+
+- name: Block other incoming traffic and turn the firewall on
+  community.general.ufw:
+    state: enabled
+    default: deny
+    direction: incoming
+
+- name: Tighten SSH settings
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-hardening.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+    mode: '0644'
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload SSH

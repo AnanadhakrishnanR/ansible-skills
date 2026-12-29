@@ -1,0 +1,8 @@
+---
+ansible_user: ubuntu
+team_group: devops
+team_users:
+  - deploy
+  - developer
+removed_users: []
+http_port: 80
